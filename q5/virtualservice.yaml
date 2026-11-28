@@ -1,0 +1,17 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: swagger-vs
+  namespace: fiji
+spec:
+  gateways:
+    - swagger-gateway
+  hosts:
+    - swagger.example.com
+  http:
+    - name: "swagger-ui"
+      route:
+        - destination:
+            host: swagger.fiji.svc.cluster.local
+            port:
+              number: 80

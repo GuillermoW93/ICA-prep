@@ -1,0 +1,6 @@
+# Downloaded Istio release (istioctl alone is >100 MB, above GitHub's file size limit)
+istio-*/
+
+# IDE / OS
+.idea/
+.DS_Store

@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: web
+  name: web
+  namespace: fiji
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: web
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+      - image: nginx
+        name: nginx
+        resources: {}
+status: {}

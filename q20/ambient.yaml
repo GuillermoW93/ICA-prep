@@ -1,0 +1,38 @@
+istioctl install --set profile=ambient --skip-confirmation
+
+kubectl create namespace ambient-demo
+kubectl apply -n ambient-demo -f https://raw.githubusercontent.com/istio/istio/release-1.24/samples/httpbin/httpbin.yaml
+kubectl apply -n ambient-demo -f https://raw.githubusercontent.com/istio/istio/release-1.24/samples/curl/curl.yaml
+
+kubectl exec -n ambient-demo deploy/curl -- curl -s -o /dev/null -w "%{http_code}\n" http://httpbin:8000/status/200
+-> expect `200`
+
+kubectl label namespace ambient-demo istio.io/dataplane-mode=ambient
+
+istioctl ztunnel-config workloads
+
+istioctl waypoint apply -n ambient-demo --enroll-namespace
+  
+  kubectl apply -f - <<EOF
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-only-get
+  namespace: ambient-demo
+spec:
+  targetRefs:
+    - kind: Service
+      group: ""
+      name: httpbin
+  action: ALLOW
+  rules:
+    - to:
+        - operation:
+            methods: ["GET"]
+  EOF
+
+
+See difference (200 and 403)
+  
+  kubectl exec -n ambient-demo deploy/curl -- curl -s -o /dev/null -w "%{http_code}\n" http://httpbin:8000/get
+  kubectl exec -n ambient-demo deploy/curl -- curl -s -o /dev/null -w "%{http_code}\n" -X POST http://httpbin:8000/post

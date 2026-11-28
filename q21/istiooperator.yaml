@@ -1,0 +1,7 @@
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  profile: minimal
+  hub: docker.io/istio
+  tag: 1.26.3
+  revision: 1-26-3

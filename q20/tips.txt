@@ -1,0 +1,29 @@
+Ambient Mode — exam cheat sheet
+
+1. Install Istio
+istioctl install --set profile=ambient --skip-confirmation
+
+2. Create the namespace and deploy the workloads
+kubectl create namespace ambient-demo
+
+kubectl apply -n ambient-demo -f httpbin.yaml
+kubectl apply -n ambient-demo -f curl.yaml
+
+3. Add the namespace to Ambient
+kubectl label namespace ambient-demo istio.io/dataplane-mode=ambient
+
+4. Check whether the workloads are managed by ztunnel
+istioctl ztunnel-config workloads
+
+Expected: workloads in ambient-demo with protocol HBONE.
+
+5. Create a waypoint and enroll the namespace
+istioctl waypoint apply -n ambient-demo --enroll-namespace
+
+6. Check the waypoint
+istioctl waypoint status -n ambient-demo
+
+7. Test connectivity
+kubectl exec -n ambient-demo deploy/curl -- \
+  curl -s -o /dev/null -w "%{http_code}\n" \
+  http://httpbin:8000/status/200

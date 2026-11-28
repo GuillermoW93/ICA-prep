@@ -1,0 +1,11 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-post
+  namespace: httpbin
+spec:
+  action: DENY
+  rules:
+    - to:
+        - operation:
+            methods: ["POST"]

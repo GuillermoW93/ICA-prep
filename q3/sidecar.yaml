@@ -1,0 +1,13 @@
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: default
+  namespace: fiji
+spec:
+  egress:
+    - hosts:
+        - "./*"
+        - "maui/*"
+        - "istio-system/*"
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY

@@ -1,0 +1,32 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: cnn-egress
+  namespace: bookinfo
+spec:
+  hosts:
+    - edition.cnn.com
+  exportTo:
+    - "*"
+  gateways:
+    - mesh
+    - istio-system/cnn-egress-gateway
+  http:
+    - match:
+        - port: 80
+          gateways:
+            - mesh
+      route:
+        - destination:
+            host: istio-egressgateway.istio-system.svc.cluster.local
+            port:
+              number: 80
+    - match:
+        - port: 80
+          gateways:
+            - istio-system/cnn-egress-gateway
+      route:
+        - destination:
+            host: edition.cnn.com
+            port:
+              number: 80

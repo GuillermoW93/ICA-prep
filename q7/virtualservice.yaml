@@ -1,0 +1,19 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reviews-canary
+  namespace: bookinfo
+spec:
+  gateways:
+    - mesh
+  hosts:
+    - reviews.bookinfo.svc.cluster.local
+  http:
+    - name: "reviews-routes"
+      route:
+        - destination:
+            host: reviews-v1
+          weight: 80
+        - destination:
+            host: reviews-v2
+          weight: 20

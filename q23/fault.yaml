@@ -1,0 +1,29 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: web-vs
+  namespace: web
+spec:
+  hosts:
+    - apache
+  http:
+    - match:
+        - sourceLabels:
+            run: curl
+      fault:
+        delay:
+          fixedDelay: 5s
+          percentage:
+            value: 50
+      route:
+        - destination:
+            host: apache
+
+    - fault:
+        abort:
+          httpStatus: 500
+          percentage:
+            value: 50
+      route:
+        - destination:
+            host: apache

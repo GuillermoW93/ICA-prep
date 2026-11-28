@@ -1,0 +1,15 @@
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: reviews-dr
+  namespace: bookinfo
+spec:
+  host: reviews.bookinfo.svc.cluster.local
+  trafficPolicy:
+    loadBalancer:
+      simple: RANDOM
+    portLevelSettings:
+      - port:
+          number: 9080
+        loadBalancer:
+          simple: LEAST_REQUEST

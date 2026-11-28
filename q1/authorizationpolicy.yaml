@@ -1,0 +1,14 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-tonga-get
+  namespace: httpbin
+spec:
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            namespaces: ["tonga"]
+      to:
+        - operation:
+            paths: ["/get"]

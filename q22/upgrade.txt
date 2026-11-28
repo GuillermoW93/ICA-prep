@@ -1,0 +1,75 @@
+istioctl version
+client version: 1.32.0
+control plane version: 1.32.0
+data plane version: 1.32.0 (8 proxies)
+
+guillermowich@Mac q16 % istioctl install --revision=1-26-3 --set profile=default -y
+        |\
+        | \
+        |  \
+        |   \
+      /||    \
+     / ||     \
+    /  ||      \
+   /   ||       \
+  /    ||        \
+ /     ||         \
+/______||__________\
+____________________
+  \__       _____/
+     \_____/
+
+✔ Istio core installed ⛵️
+✔ Istiod installed 🧠
+✔ Ingress gateways installed 🛬
+✔ Installation complete
+
+guillermowich@Mac q16 % istioctl version
+client version: 1.32.0
+control plane version: 1.32.0
+data plane version: 1.32.0 (7 proxies)
+
+If you run: `kubectl get pods -A` you will see both versions running:
+
+istio-system   istiod-1-26-3-7657f7f54c-9gljh              1/1     Running   0          69s
+istio-system   istiod-64d454fd67-ldwn6                     1/1     Running   0          37m
+
+ istioctl x precheck
+✔ No issues found when checking the cluster. Istio is safe to install or upgrade!
+  To get started, check out https://istio.io/latest/docs/setup/getting-started/.
+
+k create deploy -n swagger test --replicas=1 --image=nginx
+deployment.apps/test created
+
+kubectl label namespace swagger istio-injection-
+namespace/swagger not labeled
+
+istioctl tag set latest --revision 1-26-3
+Revision tag "latest" created, referencing control plane revision "1-26-3". To enable injection using this
+revision tag, use 'kubectl label namespace <NAMESPACE> istio.io/rev=latest'
+
+kubectl label ns swagger istio.io/rev=latest --overwrite
+
+kubectl rollout restart deployment -n swagger
+deployment.apps/test restarted
+
+istioctl ps
+NAME                                         CLUSTER        ISTIOD                      VERSION     SUBSCRIBED TYPES
+details-v1-6b47c8674f-4d48q.bookinfo         Kubernetes     istiod-64d454fd67-ldwn6     1.32.0      4 (CDS,LDS,EDS,RDS)
+productpage-v1-5d9d7d6c86-krzkz.bookinfo     Kubernetes     istiod-64d454fd67-ldwn6     1.32.0      4 (CDS,LDS,EDS,RDS)
+ratings-v1-554f9d5d57-9nr5x.bookinfo         Kubernetes     istiod-64d454fd67-ldwn6     1.32.0      4 (CDS,LDS,EDS,RDS)
+reviews-v1-7747d95d85-dxf8m.bookinfo         Kubernetes     istiod-64d454fd67-ldwn6     1.32.0      4 (CDS,LDS,EDS,RDS)
+reviews-v2-57bbcdf465-dx4t5.bookinfo         Kubernetes     istiod-64d454fd67-ldwn6     1.32.0      4 (CDS,LDS,EDS,RDS)
+reviews-v3-7ccf5446b5-bqs8j.bookinfo         Kubernetes     istiod-64d454fd67-ldwn6     1.32.0      4 (CDS,LDS,EDS,RDS)
+web-5444ddfbd6-gxptt.fiji                    Kubernetes     istiod-64d454fd67-ldwn6     1.32.0      4 (CDS,LDS,EDS,RDS)
+
+istioctl ps -n swagger
+NAME     CLUSTER     ISTIOD     VERSION     SUBSCRIBED TYPES
+
+---
+
+istioctl tag list
+TAG     REVISION NAMESPACES
+latest  1-26-3   swagger
+default default
+

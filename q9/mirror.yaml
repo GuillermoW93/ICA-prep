@@ -1,0 +1,23 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reviews-mirror
+  namespace: bookinfo
+spec:
+  gateways:
+    - mesh
+  hosts:
+    - reviews.bookinfo.svc.cluster.local
+  http:
+    - route:
+        - destination:
+            host: reviews-v1
+            port:
+              number: 9080
+          weight: 100
+      mirror:
+        host: reviews-v2
+        port:
+          number: 9080
+      mirrorPercentage:
+        value: 100.0
